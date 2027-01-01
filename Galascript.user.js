@@ -201,300 +201,307 @@ const checkCreateCard = setInterval(() => {
     if (typeof createCard === 'function') {
         clearInterval(checkCreateCard);
         function newCreateCard(card, $htmlCard) {
-            rollForEventPowers(card.id);
-            var name, image, cost, attack, hp, maxHp, shiny, hpSquish, maxHpSquish, htmlHp, htmlAtk, rarity, extension;
-            var program = "";
-            var fauxCost = "";
-            var fauxAttack = "";
-            var fauxHp = "";
-            var fauxStatusId = "";
-            var fauxTribesId = "";
-            var cssVars = `--offset-x: ${9}; --offset-y: ${1}`
-            const obsc = obscActive(card);
-            var cardLoop = findStatus(card, 'loop');
-            switch (JSON.stringify([obscCardImage?.value(), obsc])) {
-                case '["to set card",1]':
-                    card.image = window.getCardWithName(obscSetCard?.value()).baseImage;
-                    card.typeSkin = 0;
-                    break;
-                case '["to random card",1]':
-                    card.image = pullRandom('baseImage', card.id, 2);
-                    card.typeSkin = 0;
-                    break;
-            }
-            switch (JSON.stringify([obscCardName?.value(), obsc])) {
-                case '["obfuscate",1]':
-                    name = obfuscationText?.value();
-                    break;
-                case '["to set card",1]':
-                    name = $.i18n('card-name-' + window.getCardWithName(obscSetCard?.value()).fixedId, loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1)
-                    break;
-                case '["to random card",1]':
-                    name = $.i18n('card-name-' + pullRandom('id', card.id, 1), loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1)
-                    break;
-                default:
-                    name = $.i18n('card-name-' + card.fixedId, loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1);
-                    var cardSkin = card.image.replaceAll(" Open", "").replace(/(\S)\d+$/, "$1") !== card.baseImage;
-                    var imageSludged = cardImages.includes(card.image) && cardSkin;
-                    console.log(imageSludged)
-                    if (cardSkinNames?.value() && cardSkin && !imageSludged) {
-                        name = card.image.replaceAll("_", " ").replaceAll(" Full", "").replaceAll(" FULL", "").replaceAll("C1225", "1225")
-                    }
-            }
-            var description = "";
-            switch (JSON.stringify([obscCardDesc?.value(), obsc])) {
-                case '["obfuscate",1]':
-                    description = obfuscationText?.value();
-                    break;
-                case '["to set card",1]':
-                    description = $.i18n('card-' + window.getCardWithName(obscSetCard?.value()).fixedId);
-                    break;
-                case '["to random card",1]':
-                    description = $.i18n('card-' + pullRandom('id', card.id, 3));
-                    break;
-                default:
-                    description = $.i18n('card-' + card.fixedId)
-            }
-
-            switch (JSON.stringify([obscCardRarity?.value(), obsc])) {
-                case '["to set card",1]':
-                    rarity = window.getCardWithName(obscSetCard?.value()).rarity;
-                    extension = window.getCardWithName(obscSetCard?.value()).extension;
-                    break;
-                case '["to random card",1]':
-                    rarity = pullRandom('rarity', card.id, 4);
-                    extension = pullRandom('extension', card.id, 4);
-                    break;
-                case '["hide",1]':
-                    rarity = 'BASE'
-                    break;
-                default:
-                    rarity = card.rarity;
-                    extension = card.extension;
-            }
-
-            switch (JSON.stringify([obscCardPowers?.value(), obsc])) {
-                case '["to set card",1]':
-                    program = findStatus(window.getCardWithName(obscSetCard?.value()), 'Program');
-                    fauxStatusId = window.getCardWithName(obscSetCard?.value()).id
-                    break;
-                case '["to random card",1]':
-                    program = pullRandom('Program', card.id, 5);
-                    fauxStatusId = pullRandom('id', card.id, 5);
-                    break;
-                default:
-                    program = findStatus(card, 'Program');
-            }
-            if (program === 0) program = "";
-
-            switch (JSON.stringify([obscCardTribes?.value(), obsc])) {
-                case '["to set card",1]':
-                    fauxTribesId = window.getCardWithName(obscSetCard?.value()).id
-                    break;
-                case '["to random card",1]':
-                    fauxTribesId = pullRandom('id', card.id, 6);
-                    break;
-            }
-
-            cost = card.cost;
-
-            switch (JSON.stringify([obscCardCost?.value(), obsc])) {
-                case '["obfuscate",1]':
-                    fauxCost = obfuscationText?.value();
-                    break;
-                case '["to set card",1]':
-                    fauxCost = window.getCardWithName(obscSetCard?.value()).cost;
-                    break;
-                case '["to random card",1]':
-                    fauxCost = pullRandom('cost', card.id, 7);
-                    break;
-            }
-            if (card.hasOwnProperty('attack')) {
-                attack = card.attack;
-                hp = card.hp;
-                maxHp = card.maxHp;
-                htmlHp = `<span class="currentHP">${hp}</span><span class="maxHP">${maxHp}</span>`;
-                htmlAtk = `<span class="currentATK">${attack}</span>`;
-                switch (JSON.stringify([obscCardStats?.value(), obsc])) {
-                    case '["obfuscate",1]':
-                        fauxAttack = obfuscationText?.value();
-                        fauxHp = obfuscationText?.value();
-                        break;
+            plugin.events.emit("pre:func:appendCard", card)
+            try {
+                rollForEventPowers(card.id);
+                var name, image, cost, attack, hp, maxHp, shiny, hpSquish, maxHpSquish, htmlHp, htmlAtk, rarity, extension;
+                var program = "";
+                var fauxCost = "";
+                var fauxAttack = "";
+                var fauxHp = "";
+                var fauxStatusId = "";
+                var fauxTribesId = "";
+                var cssVars = `--offset-x: ${9}; --offset-y: ${1}`
+                const obsc = obscActive(card);
+                var cardLoop = findStatus(card, 'loop');
+                switch (JSON.stringify([obscCardImage?.value(), obsc])) {
                     case '["to set card",1]':
-                        fauxAttack = window.getCardWithName(obscSetCard?.value()).attack;
-                        fauxHp = window.getCardWithName(obscSetCard?.value()).hp;
+                        card.image = window.getCardWithName(obscSetCard?.value()).baseImage;
+                        card.typeSkin = 0;
                         break;
                     case '["to random card",1]':
-                        fauxAttack = pullRandom('attack', card.id, 8);
-                        fauxHp = pullRandom('hp', card.id, 9);
+                        card.image = pullRandom('baseImage', card.id, 2);
+                        card.typeSkin = 0;
                         break;
                 }
-            }
-
-            shiny = card.shiny ? " shiny" : "";
-
-            var frameSkinName = 'undertale';
-
-
-            const canBeApplied = card.hasOwnProperty('frameSkinName') || frameSpoofBehavior?.value() === 'force everywhere'
-            const enableCustomFrame = canBeApplied && frameSpoof?.value() !== 'off'
-            const appliedToAllies = frameSpoofBehavior?.value() === 'allies only' && card?.ownerId === window.userId
-            const appliedToEnemies = frameSpoofBehavior?.value() === 'enemies only' && card?.ownerId === window.opponentId
-            const appliedToAll = frameSpoofBehavior?.value() === 'allies + enemies' || frameSpoofBehavior?.value() === 'force everywhere'
-            const ingameDisplay = ingame && (appliedToAllies || appliedToEnemies || appliedToAll)
-
-            if (enableCustomFrame && (ingameDisplay || !ingame)) {
-                card.frameSkinName = frameSpoof?.value()
-            }
-
-            if (card.hasOwnProperty('frameSkinName')) {
-                frameSkinName = card.frameSkinName.toString().replace(/\s+/g, '-').toLowerCase();
-            }
-
-            if (program > 0 && programIndicators?.value()) {
-                program = `<div class="cardProgram cardCost">${program + cost}</div>\n`
-            } else {
-                program = ''
-            }
-
-            if (frameSkinName === 'showdown') {
-                var pokedex = card.fixedId;
-                if (card.shiny) {
-                    pokedex = `shiny/${pokedex}`
+                switch (JSON.stringify([obscCardName?.value(), obsc])) {
+                    case '["obfuscate",1]':
+                        name = obfuscationText?.value();
+                        break;
+                    case '["to set card",1]':
+                        name = $.i18n('card-name-' + window.getCardWithName(obscSetCard?.value()).fixedId, loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1)
+                        break;
+                    case '["to random card",1]':
+                        name = $.i18n('card-name-' + pullRandom('id', card.id, 1), loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1)
+                        break;
+                    default:
+                        name = $.i18n('card-name-' + card.fixedId, loopNames?.value() && cardLoop > 0 ? cardLoop + 1 : 1);
+                        var cardSkin = card.image.replaceAll(" Open", "").replace(/(\S)\d+$/, "$1") !== card.baseImage;
+                        var imageSludged = cardImages.includes(card.image) && cardSkin;
+                        console.log(imageSludged)
+                        if (cardSkinNames?.value() && cardSkin && !imageSludged) {
+                            name = card.image.replaceAll("_", " ").replaceAll(" Full", "").replaceAll(" FULL", "").replaceAll("C1225", "1225")
+                        }
                 }
-                image = `<div class="cardImageShowdown" style="background-image: url('https://raw.githubusercontent.com/PokeAPI/sprites/refs/heads/master/sprites/pokemon/other/home/${pokedex}.png'); background-image: url('https://raw.githubusercontent.com/PokeAPI/sprites/refs/heads/master/sprites/pokemon/other/showdown/${pokedex}.gif')"></div>
-                <progress class="cardHealthbar"></progress>`
-            } else {
-                image = `<div class="cardImage"></div>`
-            }
-
-
-            let extraClasses = []
-            const frames = ['pokecard-1996', 'slay-the-spire', 'slay-the-spire-2', 'balatro', 'showdown', 'brat']
-            if (frames.includes(frameSkinName)) {
-                extraClasses.push("gsDontFade")
-            }
-            if (card.typeSkin === 1 && breakingFullarts?.value()) {
-                extraClasses.push("breaking-skin")
-                if (localStorage.getItem("breakingDisabled")) extraClasses.push("breaking-disabled")
-            }
-            if (card.typeSkin !== 0 && standardBreakings?.value()) {
-                extraClasses.push("gsMakeStandard")
-            }
-
-            frameSkinName += '-frame';
-
-            const obscClass = obsc ? ' gsObscured' : ''
-
-            if ($htmlCard) {
-                $.fn.removeClassContaining = function(str) {
-                    var classes = $(this).attr('class');
-                    if (!classes || !str) return false;
-                    var classArray = [];
-                    classes = classes.split(' ');
-                    for (var i = 0, len = classes.length; i < len; i++) {
-                        if (!classes[i].includes(str)) {
-                            classArray.push(classes[i])
-                        };
+                var description = "";
+                switch (JSON.stringify([obscCardDesc?.value(), obsc])) {
+                    case '["obfuscate",1]':
+                        description = obfuscationText?.value();
+                        break;
+                    case '["to set card",1]':
+                        description = $.i18n('card-' + window.getCardWithName(obscSetCard?.value()).fixedId);
+                        break;
+                    case '["to random card",1]':
+                        description = $.i18n('card-' + pullRandom('id', card.id, 3));
+                        break;
+                    default:
+                        description = $.i18n('card-' + card.fixedId)
+                }
+    
+                switch (JSON.stringify([obscCardRarity?.value(), obsc])) {
+                    case '["to set card",1]':
+                        rarity = window.getCardWithName(obscSetCard?.value()).rarity;
+                        extension = window.getCardWithName(obscSetCard?.value()).extension;
+                        break;
+                    case '["to random card",1]':
+                        rarity = pullRandom('rarity', card.id, 4);
+                        extension = pullRandom('extension', card.id, 4);
+                        break;
+                    case '["hide",1]':
+                        rarity = 'BASE'
+                        break;
+                    default:
+                        rarity = card.rarity;
+                        extension = card.extension;
+                }
+    
+                switch (JSON.stringify([obscCardPowers?.value(), obsc])) {
+                    case '["to set card",1]':
+                        program = findStatus(window.getCardWithName(obscSetCard?.value()), 'Program');
+                        fauxStatusId = window.getCardWithName(obscSetCard?.value()).id
+                        break;
+                    case '["to random card",1]':
+                        program = pullRandom('Program', card.id, 5);
+                        fauxStatusId = pullRandom('id', card.id, 5);
+                        break;
+                    default:
+                        program = findStatus(card, 'Program');
+                }
+                if (program === 0) program = "";
+    
+                switch (JSON.stringify([obscCardTribes?.value(), obsc])) {
+                    case '["to set card",1]':
+                        fauxTribesId = window.getCardWithName(obscSetCard?.value()).id
+                        break;
+                    case '["to random card",1]':
+                        fauxTribesId = pullRandom('id', card.id, 6);
+                        break;
+                }
+    
+                cost = card.cost;
+    
+                switch (JSON.stringify([obscCardCost?.value(), obsc])) {
+                    case '["obfuscate",1]':
+                        fauxCost = obfuscationText?.value();
+                        break;
+                    case '["to set card",1]':
+                        fauxCost = window.getCardWithName(obscSetCard?.value()).cost;
+                        break;
+                    case '["to random card",1]':
+                        fauxCost = pullRandom('cost', card.id, 7);
+                        break;
+                }
+                if (card.hasOwnProperty('attack')) {
+                    attack = card.attack;
+                    hp = card.hp;
+                    maxHp = card.maxHp;
+                    htmlHp = `<span class="currentHP">${hp}</span><span class="maxHP">${maxHp}</span>`;
+                    htmlAtk = `<span class="currentATK">${attack}</span>`;
+                    switch (JSON.stringify([obscCardStats?.value(), obsc])) {
+                        case '["obfuscate",1]':
+                            fauxAttack = obfuscationText?.value();
+                            fauxHp = obfuscationText?.value();
+                            break;
+                        case '["to set card",1]':
+                            fauxAttack = window.getCardWithName(obscSetCard?.value()).attack;
+                            fauxHp = window.getCardWithName(obscSetCard?.value()).hp;
+                            break;
+                        case '["to random card",1]':
+                            fauxAttack = pullRandom('attack', card.id, 8);
+                            fauxHp = pullRandom('hp', card.id, 9);
+                            break;
                     }
-                    $(this).attr('class', classArray.join(' '));
-                };
-                $htmlCard.removeClass('shiny gsObscured gsDontFade gsMakeStandard breaking-disabled')
-                $htmlCard.removeClassContaining('-frame')
-                $htmlCard.removeClassContaining('base')
-                $htmlCard.off('mousemove');
-                $htmlCard.off('mouseleave');
-                $htmlCard.attr('id', card.id)
-                $htmlCard.removeAttr('data-gs-random-delay');
-                $htmlCard.addClass(`${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass} base${statBase?.value()}`)
-                $htmlCard.attr('data-rarity', card.rarity)
-                $htmlCard.attr('data-extension', card.extension)
-                $htmlCard.find('.cardObject').html(JSON.stringify(card).replaceAll('"', '&quot;'))
-                $htmlCard.find('.cardFauxCost').html(fauxCost)
-                $htmlCard.find('.cardFauxATK').html(fauxAttack)
-                $htmlCard.find('.cardFauxHP').html(fauxHp)
-                $htmlCard.find('.cardFauxStatus').html(fauxStatusId)
-                $htmlCard.find('.cardFauxTribes').html(fauxTribesId)
-                $htmlCard.find('.cardName').html(`<div data-i18n="[html]card-name-${card.fixedId}">${name}</div>`)
-                $htmlCard.find('.cardCost').html(cost)
-                $htmlCard.find('.cardProgram').remove()
-                $(program).appendTo($htmlCard);
-                const bgi = $htmlCard.find('.cardImage').attr('style');
-                $htmlCard.find('.cardImage').remove()
-                $htmlCard.find('.cardImageShowdown').remove()
-                $htmlCard.find('.cardHealthbar').remove()
-                $(image).appendTo($htmlCard);
-                if (!['/CardSkinsShop', '/Quests'].includes(window.location.pathname)) {
-                    $htmlCard.find('.cardDesc').html(`<div data-i18n="[html]card-${card.fixedId}">${description}</div>`);
-                    $htmlCard.find('.cardImage').css('background', 'transparent url(\'images/cards/' + card.image + '.png\') no-repeat');
                 }
-                if (card.typeCard === 0) {
-                    $htmlCard.find('.cardATK').html(htmlAtk)
-                    $htmlCard.find('.cardHP').html(htmlHp)
+    
+                shiny = card.shiny ? " shiny" : "";
+    
+                var frameSkinName = 'undertale';
+    
+    
+                const canBeApplied = card.hasOwnProperty('frameSkinName') || frameSpoofBehavior?.value() === 'force everywhere'
+                const enableCustomFrame = canBeApplied && frameSpoof?.value() !== 'off'
+                const appliedToAllies = frameSpoofBehavior?.value() === 'allies only' && card?.ownerId === window.userId
+                const appliedToEnemies = frameSpoofBehavior?.value() === 'enemies only' && card?.ownerId === window.opponentId
+                const appliedToAll = frameSpoofBehavior?.value() === 'allies + enemies' || frameSpoofBehavior?.value() === 'force everywhere'
+                const ingameDisplay = ingame && (appliedToAllies || appliedToEnemies || appliedToAll)
+    
+                if (enableCustomFrame && (ingameDisplay || !ingame)) {
+                    card.frameSkinName = frameSpoof?.value()
                 }
-                $htmlCard.find('.cardRarity').css('background', 'transparent url(\'images/rarity/' + extension + '_' + rarity + '.png\') no-repeat');
-                var $cardNameDiv = $htmlCard.find('.cardName div');
-                var $cardDescDiv = $htmlCard.find('.cardDesc div');
-                $cardNameDiv.css('font-size', window.getResizedFontSize($cardNameDiv, 25));
-                $cardDescDiv.css('font-size', window.getResizedFontSize($cardDescDiv, 81));
-            } else {
-                var htmlCard =
-                `<div id="${card.id}" class="card monster ${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass} base${statBase?.value()}" data-rarity="${card.rarity}" data-extension="${card.extension}">
-                <div class="cardObject">${JSON.stringify(card).replaceAll('"', '&quot;')}</div>
-                <div class="shinySlot"></div>
-                <div class="cardFrame"></div>
-                <div class="cardBackground"></div>
-                <div class="cardHeader"></div>
-                <div class="cardFauxElement cardFauxCost">${fauxCost}</div>
-                <div class="cardFauxElement cardFauxATK">${fauxAttack}</div>
-                <div class="cardFauxElement cardFauxHP">${fauxHp}</div>
-                <div class="cardFauxElement cardFauxStatus">${fauxStatusId}</div>
-                <div class="cardFauxElement cardFauxTribes">${fauxTribesId}</div>
-                <div class="cardName"><div data-i18n="[html]card-name-${card.fixedId}">${name}</div></div>
-                <div class="cardCost">${cost}</div>
-                ${program}
-                <div class="cardStatus"></div>
-                <div class="cardTribes"></div>
-                ${image}
-                <div class="cardSilence"></div>
-                <div class="cardAction"></div>
-                <div class="cardSilence"></div>
-                <div class="cardDesc"><div data-i18n="[html]card-${card.fixedId}">${description}</div></div>
-                <div class="cardFooter"></div>
-                <div class="cardATK">${htmlAtk}</div>
-                <div class="cardRarity"></div>
-                <div class="cardHP">${htmlHp}</div>
-                </div>`;
-
-                if (card.typeCard === 1) {
-
-                    var cardSoul = card.hasOwnProperty('soul') ? card.soul.name : '';
-                    htmlCard =
-                    `<div id="${card.id}" class="card spell ${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass}" data-rarity="${card.rarity}" data-extension="${card.extension}">
+    
+                if (card.hasOwnProperty('frameSkinName')) {
+                    frameSkinName = card.frameSkinName.toString().replace(/\s+/g, '-').toLowerCase();
+                }
+    
+                if (program > 0 && programIndicators?.value()) {
+                    program = `<div class="cardProgram cardCost">${program + cost}</div>\n`
+                } else {
+                    program = ''
+                }
+    
+                if (frameSkinName === 'showdown') {
+                    var pokedex = card.fixedId;
+                    if (card.shiny) {
+                        pokedex = `shiny/${pokedex}`
+                    }
+                    image = `<div class="cardImageShowdown" style="background-image: url('https://raw.githubusercontent.com/PokeAPI/sprites/refs/heads/master/sprites/pokemon/other/home/${pokedex}.png'); background-image: url('https://raw.githubusercontent.com/PokeAPI/sprites/refs/heads/master/sprites/pokemon/other/showdown/${pokedex}.gif')"></div>
+                    <progress class="cardHealthbar"></progress>`
+                } else {
+                    image = `<div class="cardImage"></div>`
+                }
+    
+    
+                let extraClasses = []
+                const frames = ['pokecard-1996', 'slay-the-spire', 'slay-the-spire-2', 'balatro', 'showdown', 'brat']
+                if (frames.includes(frameSkinName)) {
+                    extraClasses.push("gsDontFade")
+                }
+                if (card.typeSkin === 1 && breakingFullarts?.value()) {
+                    extraClasses.push("breaking-skin")
+                    if (localStorage.getItem("breakingDisabled")) extraClasses.push("breaking-disabled")
+                }
+                if (card.typeSkin !== 0 && standardBreakings?.value()) {
+                    extraClasses.push("gsMakeStandard")
+                }
+    
+                frameSkinName += '-frame';
+    
+                const obscClass = obsc ? ' gsObscured' : ''
+    
+                if ($htmlCard) {
+                    $.fn.removeClassContaining = function(str) {
+                        var classes = $(this).attr('class');
+                        if (!classes || !str) return false;
+                        var classArray = [];
+                        classes = classes.split(' ');
+                        for (var i = 0, len = classes.length; i < len; i++) {
+                            if (!classes[i].includes(str)) {
+                                classArray.push(classes[i])
+                            };
+                        }
+                        $(this).attr('class', classArray.join(' '));
+                    };
+                    $htmlCard.removeClass('shiny gsObscured gsDontFade gsMakeStandard breaking-disabled')
+                    $htmlCard.removeClassContaining('-frame')
+                    $htmlCard.removeClassContaining('base')
+                    $htmlCard.off('mousemove');
+                    $htmlCard.off('mouseleave');
+                    $htmlCard.attr('id', card.id)
+                    $htmlCard.removeAttr('data-gs-random-delay');
+                    $htmlCard.addClass(`${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass} base${statBase?.value()}`)
+                    $htmlCard.attr('data-rarity', card.rarity)
+                    $htmlCard.attr('data-extension', card.extension)
+                    $htmlCard.find('.cardObject').html(JSON.stringify(card).replaceAll('"', '&quot;'))
+                    $htmlCard.find('.cardFauxCost').html(fauxCost)
+                    $htmlCard.find('.cardFauxATK').html(fauxAttack)
+                    $htmlCard.find('.cardFauxHP').html(fauxHp)
+                    $htmlCard.find('.cardFauxStatus').html(fauxStatusId)
+                    $htmlCard.find('.cardFauxTribes').html(fauxTribesId)
+                    $htmlCard.find('.cardName').html(`<div data-i18n="[html]card-name-${card.fixedId}">${name}</div>`)
+                    $htmlCard.find('.cardCost').html(cost)
+                    $htmlCard.find('.cardProgram').remove()
+                    $(program).appendTo($htmlCard);
+                    const bgi = $htmlCard.find('.cardImage').attr('style');
+                    $htmlCard.find('.cardImage').remove()
+                    $htmlCard.find('.cardImageShowdown').remove()
+                    $htmlCard.find('.cardHealthbar').remove()
+                    $(image).appendTo($htmlCard);
+                    if (!['/CardSkinsShop', '/Quests'].includes(window.location.pathname)) {
+                        $htmlCard.find('.cardDesc').html(`<div data-i18n="[html]card-${card.fixedId}">${description}</div>`);
+                        $htmlCard.find('.cardImage').css('background', 'transparent url(\'images/cards/' + card.image + '.png\') no-repeat');
+                    }
+                    if (card.typeCard === 0) {
+                        $htmlCard.find('.cardATK').html(htmlAtk)
+                        $htmlCard.find('.cardHP').html(htmlHp)
+                    }
+                    $htmlCard.find('.cardRarity').css('background', 'transparent url(\'images/rarity/' + extension + '_' + rarity + '.png\') no-repeat');
+                    var $cardNameDiv = $htmlCard.find('.cardName div');
+                    var $cardDescDiv = $htmlCard.find('.cardDesc div');
+                    $cardNameDiv.css('font-size', window.getResizedFontSize($cardNameDiv, 25));
+                    $cardDescDiv.css('font-size', window.getResizedFontSize($cardDescDiv, 81));
+                } else {
+                    var htmlCard =
+                    `<div id="${card.id}" class="card monster ${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass} base${statBase?.value()}" data-rarity="${card.rarity}" data-extension="${card.extension}">
                     <div class="cardObject">${JSON.stringify(card).replaceAll('"', '&quot;')}</div>
                     <div class="shinySlot"></div>
                     <div class="cardFrame"></div>
                     <div class="cardBackground"></div>
                     <div class="cardHeader"></div>
                     <div class="cardFauxElement cardFauxCost">${fauxCost}</div>
+                    <div class="cardFauxElement cardFauxATK">${fauxAttack}</div>
+                    <div class="cardFauxElement cardFauxHP">${fauxHp}</div>
                     <div class="cardFauxElement cardFauxStatus">${fauxStatusId}</div>
                     <div class="cardFauxElement cardFauxTribes">${fauxTribesId}</div>
-                    <div class="cardName ${cardSoul}"><div data-i18n="[html]card-name-${card.fixedId}">${name}</div></div>
+                    <div class="cardName"><div data-i18n="[html]card-name-${card.fixedId}">${name}</div></div>
                     <div class="cardCost">${cost}</div>
                     ${program}
                     <div class="cardStatus"></div>
                     <div class="cardTribes"></div>
-                    <div class="cardImage"></div>
+                    ${image}
+                    <div class="cardSilence"></div>
+                    <div class="cardAction"></div>
+                    <div class="cardSilence"></div>
                     <div class="cardDesc"><div data-i18n="[html]card-${card.fixedId}">${description}</div></div>
                     <div class="cardFooter"></div>
+                    <div class="cardATK">${htmlAtk}</div>
                     <div class="cardRarity"></div>
+                    <div class="cardHP">${htmlHp}</div>
                     </div>`;
+    
+                    if (card.typeCard === 1) {
+    
+                        var cardSoul = card.hasOwnProperty('soul') ? card.soul.name : '';
+                        htmlCard =
+                        `<div id="${card.id}" class="card spell ${frameSkinName}${shiny} ${extraClasses.join(" ")} ${obscClass}" data-rarity="${card.rarity}" data-extension="${card.extension}">
+                        <div class="cardObject">${JSON.stringify(card).replaceAll('"', '&quot;')}</div>
+                        <div class="shinySlot"></div>
+                        <div class="cardFrame"></div>
+                        <div class="cardBackground"></div>
+                        <div class="cardHeader"></div>
+                        <div class="cardFauxElement cardFauxCost">${fauxCost}</div>
+                        <div class="cardFauxElement cardFauxStatus">${fauxStatusId}</div>
+                        <div class="cardFauxElement cardFauxTribes">${fauxTribesId}</div>
+                        <div class="cardName ${cardSoul}"><div data-i18n="[html]card-name-${card.fixedId}">${name}</div></div>
+                        <div class="cardCost">${cost}</div>
+                        ${program}
+                        <div class="cardStatus"></div>
+                        <div class="cardTribes"></div>
+                        <div class="cardImage"></div>
+                        <div class="cardDesc"><div data-i18n="[html]card-${card.fixedId}">${description}</div></div>
+                        <div class="cardFooter"></div>
+                        <div class="cardRarity"></div>
+                        </div>`;
+                    }
+    
+                    return htmlCard;
                 }
-
-                return htmlCard;
+            }
+            finally {
+                plugin.events.emit("func:appendCard", card, $(`#${card.id}`))
             }
         }
-    } window.createCard = newCreateCard
+        window.createCard = newCreateCard
+    }
 });
 
 function findStatus(card, statusName) {
